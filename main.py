@@ -1,30 +1,36 @@
-"""Write the alarm clock's one-line text to /output/entry.txt.
+"""Entry program: emit the alarm clock's fifth-snooze text.
 
-The line is a fixed string, so every run is byte-identical: five
-snoozes after a 7:20 alarm set for a slow morning, it is 8:05: the
-times are exact enough to audit, and the slow morning has quietly
-become a heist.
+The joke is a fixed one-liner, so the program's whole job is to
+write that exact line to /output/entry.txt, byte for byte, on
+every run. Five snoozes in, the dog that has needed the door
+since 7:10 has given up on the human and opened talks with the
+rug instead; the clock merely reports the negotiation.
 """
 
 import os
 
-LINE = (
-    "You set me for 7:20 to 'have a slow morning.' It is 8:05. "
-    "The morning is now a heist."
+TEXT = (
+    "Snooze five. The dog has been holding it since 7:10 and is "
+    "now negotiating directly with the rug."
 )
 
+# The gate accepts 1-139 UTF-8 characters; this line is 97.
+assert 1 <= len(TEXT) <= 139 and "\n" not in TEXT
 
-def main() -> None:
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        with open("output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(LINE + "\n")
+
+def write_entry() -> str:
+    """Write TEXT plus a trailing newline; return the path used."""
+    for folder in ("/output", "output"):
+        try:
+            os.makedirs(folder, exist_ok=True)
+            path = os.path.join(folder, "entry.txt")
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(TEXT + "\n")
+            return path
+        except OSError:
+            continue
+    raise OSError("no writable output folder")
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
